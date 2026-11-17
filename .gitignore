@@ -1,0 +1,21 @@
+# Kişisel veriler — ASLA yüklenmemeli
+# Kayıtlı yüz modelleri (biyometrik veri)
+veri/
+# Kullanıcı ayarları
+ayarlar.json
+# Olay kayıtları
+*.log
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+
+# Editör / sistem
+.vscode/
+.idea/
+.claude/
+Thumbs.db
+desktop.ini
