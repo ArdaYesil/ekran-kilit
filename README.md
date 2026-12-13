@@ -9,6 +9,7 @@ Bilgisayarının başından kalktığında biri fareye ya da klavyeye dokunursa 
 - **Yüz tanıma:** Sadece kayıtlı kişileri tanır, yabancı bir yüz ekranı açık tutmaz.
 - **Birden fazla kişi:** Kendini ve güvendiğin kişileri ekleyebilir, istediğin zaman silebilirsin.
 - **Benzerlik puanı:** Tanınan kişi ve 100 üzerinden benzerlik oranı canlı olarak gösterilir.
+- **Ekran kenarı ışığı:** Yüzün okunurken ekranın kenarları hafif yeşil, koruma aktifken hafif kırmızı parlar. Tıklamaları engellemez; Ayarlar'dan kapatılabilir.
 - **Masaüstü arayüzü:** Kamera önizlemesi, durum kartı, olay kaydı ve ayarlar.
 - **Sistem tepsisi:** Pencere kapatılınca arka planda çalışmaya devam eder.
 - **Windows açılışında başlatma** (isteğe bağlı).

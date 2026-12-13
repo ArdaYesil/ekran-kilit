@@ -17,6 +17,7 @@ import pystray
 from PIL import Image, ImageDraw, ImageTk
 
 import ekran_kilit as ek
+from kenar_isigi import KIRMIZI as KENAR_KIRMIZI, YESIL as KENAR_YESIL, KenarIsigi
 
 ctk.set_appearance_mode("dark")
 ctk.set_default_color_theme("blue")
@@ -113,6 +114,7 @@ class Uygulama(ctk.CTk):
         self._durum_onbellek = None
         self._tepsi_rengi = None
         self._tepsi_bildirildi = False
+        self._kenar = KenarIsigi()
 
         self._arayuz_kur()
         self._tepsi_kur()
@@ -246,6 +248,13 @@ class Uygulama(ctk.CTk):
         self._kaydirici(ayar_kart, "Gereken benzerlik", "min_benzerlik", 20, 90,
                         lambda v: f"%{v:.0f}",
                         "Kayıtlı kişiyi tanımıyorsa azalt, yabancıyı tanıyorsa artır")
+
+        self.kenar_var = ctk.BooleanVar(value=bool(self.ayar["kenar_isigi"]))
+        ctk.CTkSwitch(ayar_kart, text="Ekran kenarında durum ışığı",
+                      variable=self.kenar_var, text_color=YAZI, progress_color=MAVI,
+                      command=self._kenar_degisti).pack(anchor="w", padx=18, pady=(14, 0))
+        ctk.CTkLabel(ayar_kart, text="Yeşil: yüzün okunuyor  •  Kırmızı: koruma aktif",
+                     text_color=SOLUK, font=ctk.CTkFont(size=11)).pack(anchor="w", padx=60)
 
         self.herhangi_var = ctk.BooleanVar(value=bool(self.ayar["herhangi_yuz"]))
         ctk.CTkSwitch(ayar_kart, text="Herhangi bir yüz yeterli (tanıma yapma)",
@@ -428,6 +437,10 @@ class Uygulama(ctk.CTk):
         self.kayit = ek.YuzKayit(self.ayar["kamera"], self._cb, kisi_id=kisi_id, ad=ad)
         self.kayit.start()
 
+    def _kenar_degisti(self):
+        self.ayar["kenar_isigi"] = bool(self.kenar_var.get())
+        ek.ayar_kaydet(self.ayar)
+
     def _herhangi_degisti(self):
         self.ayar["herhangi_yuz"] = bool(self.herhangi_var.get())
         ek.ayar_kaydet(self.ayar)
@@ -466,6 +479,7 @@ class Uygulama(ctk.CTk):
         self.focus_force()
 
     def _cik(self):
+        self._kenar.kapat()
         for is_ in (self.motor, self.kayit):
             if is_:
                 is_.durdur()
@@ -561,6 +575,19 @@ class Uygulama(ctk.CTk):
                 text="Benzerlik gerekenden yüksekse tanır — 100'e ne kadar yakınsa o kadar emin"
                 if "%" in skor else
                 "Yeşil çerçeve: kayıtlı kişi   •   Kırmızı çerçeve: tanınmayan kişi")
+
+        # Ekran kenarı ışığı: yüz okunuyorsa yeşil, koruma aktifse kırmızı
+        kenar_renk = None
+        if self.motor and not self.kayit and self.ayar["kenar_isigi"]:
+            d = self.motor.durum
+            if d["durum"] == "aktif":
+                kenar_renk = KENAR_KIRMIZI
+            elif d["durum"] == "guvende" and d["yok_sure"] < 1:
+                kenar_renk = KENAR_YESIL
+        try:
+            self._kenar.goster(kenar_renk)
+        except OSError:
+            self.ayar["kenar_isigi"] = False  # pencere oluşturulamazsa sessizce kapat
 
         # Durum kartı
         if self.kayit:
