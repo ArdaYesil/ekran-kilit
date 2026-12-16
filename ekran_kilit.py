@@ -36,7 +36,7 @@ LOG = os.path.join(KLASOR, "ekran_kilit.log")
 YUZ_BOYUT = (200, 200)
 
 VARSAYILAN_AYAR = {"sure": 10, "min_benzerlik": 50, "herhangi_yuz": False, "kamera": 0,
-                   "kenar_isigi": True}
+                   "kenar_isigi": True, "durum_yazisi": True}
 
 # LBPH "uzaklık" değerini (düşük = iyi) 100 üzerinden benzerliğe çevirir.
 # uzaklık 20 -> %100, 70 -> %50, 120 -> %0

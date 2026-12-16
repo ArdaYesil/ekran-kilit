@@ -250,24 +250,28 @@ class Uygulama(ctk.CTk):
                         "Kayıtlı kişiyi tanımıyorsa azalt, yabancıyı tanıyorsa artır")
 
         self.kenar_var = ctk.BooleanVar(value=bool(self.ayar["kenar_isigi"]))
-        ctk.CTkSwitch(ayar_kart, text="Ekran kenarında durum ışığı",
+        self.kenar_var = ctk.BooleanVar(value=bool(self.ayar["kenar_isigi"]))
+        ctk.CTkSwitch(ayar_kart, text="Ekran kenarı ışığı (yeşil / kırmızı)",
                       variable=self.kenar_var, text_color=YAZI, progress_color=MAVI,
-                      command=self._kenar_degisti).pack(anchor="w", padx=18, pady=(14, 0))
-        ctk.CTkLabel(ayar_kart, text="Yeşil: yüzün okunuyor  •  Kırmızı: koruma aktif",
-                     text_color=SOLUK, font=ctk.CTkFont(size=11)).pack(anchor="w", padx=60)
+                      command=self._kenar_degisti).pack(anchor="w", padx=18, pady=(10, 0))
+
+        self.yazi_var = ctk.BooleanVar(value=bool(self.ayar["durum_yazisi"]))
+        ctk.CTkSwitch(ayar_kart, text="Ekranın altında durum yazısı",
+                      variable=self.yazi_var, text_color=YAZI, progress_color=MAVI,
+                      command=self._yazi_degisti).pack(anchor="w", padx=18, pady=(8, 0))
 
         self.herhangi_var = ctk.BooleanVar(value=bool(self.ayar["herhangi_yuz"]))
         ctk.CTkSwitch(ayar_kart, text="Herhangi bir yüz yeterli (tanıma yapma)",
                       variable=self.herhangi_var, text_color=YAZI, progress_color=MAVI,
-                      command=self._herhangi_degisti).pack(anchor="w", padx=18, pady=(14, 0))
+                      command=self._herhangi_degisti).pack(anchor="w", padx=18, pady=(8, 0))
 
         self.acilis_var = ctk.BooleanVar(value=acilista_mi())
         ctk.CTkSwitch(ayar_kart, text="Windows açılışında başlat",
                       variable=self.acilis_var, text_color=YAZI, progress_color=MAVI,
-                      command=self._acilis_degisti).pack(anchor="w", padx=18, pady=(10, 0))
+                      command=self._acilis_degisti).pack(anchor="w", padx=18, pady=(8, 0))
 
         ks = ctk.CTkFrame(ayar_kart, fg_color="transparent")
-        ks.pack(fill="x", padx=18, pady=(12, 16))
+        ks.pack(fill="x", padx=18, pady=(8, 6))
         ctk.CTkLabel(ks, text="Kamera", text_color=YAZI).pack(side="left")
         self.kamera_menu = ctk.CTkOptionMenu(ks, values=["0", "1", "2", "3"], width=80,
                                              fg_color=KART_KENAR, button_color=KART_KENAR,
@@ -441,6 +445,10 @@ class Uygulama(ctk.CTk):
         self.ayar["kenar_isigi"] = bool(self.kenar_var.get())
         ek.ayar_kaydet(self.ayar)
 
+    def _yazi_degisti(self):
+        self.ayar["durum_yazisi"] = bool(self.yazi_var.get())
+        ek.ayar_kaydet(self.ayar)
+
     def _herhangi_degisti(self):
         self.ayar["herhangi_yuz"] = bool(self.herhangi_var.get())
         ek.ayar_kaydet(self.ayar)
@@ -576,18 +584,26 @@ class Uygulama(ctk.CTk):
                 if "%" in skor else
                 "Yeşil çerçeve: kayıtlı kişi   •   Kırmızı çerçeve: tanınmayan kişi")
 
-        # Ekran kenarı ışığı: yüz okunuyorsa yeşil, koruma aktifse kırmızı
-        kenar_renk = None
-        if self.motor and not self.kayit and self.ayar["kenar_isigi"]:
+        # Ekran üstü gösterge: kenar ışığı (yeşil/kırmızı) ve alt ortada durum yazısı
+        kenar_renk, ekran_yazi = None, None
+        if self.motor and not self.kayit:
             d = self.motor.durum
             if d["durum"] == "aktif":
-                kenar_renk = KENAR_KIRMIZI
-            elif d["durum"] == "guvende" and d["yok_sure"] < 1:
-                kenar_renk = KENAR_YESIL
+                kenar_renk, ekran_yazi = KENAR_KIRMIZI, "Koruma Açık"
+            elif d["durum"] == "guvende":
+                if d["yok_sure"] < 1:
+                    kenar_renk = KENAR_YESIL
+                else:
+                    ekran_yazi = "Korumaya Geçiliyor..."
+        if not self.ayar["kenar_isigi"]:
+            kenar_renk = None
+        if not self.ayar["durum_yazisi"]:
+            ekran_yazi = None
         try:
-            self._kenar.goster(kenar_renk)
+            self._kenar.goster(kenar_renk, ekran_yazi)
         except OSError:
-            self.ayar["kenar_isigi"] = False  # pencere oluşturulamazsa sessizce kapat
+            # pencere oluşturulamazsa sessizce kapat
+            self.ayar["kenar_isigi"] = self.ayar["durum_yazisi"] = False
 
         # Durum kartı
         if self.kayit:
